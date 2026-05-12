@@ -11,13 +11,16 @@
 	<link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
+	<div id="edit-banner" style="display:none;">
+    <p>Mode édition</p>
+</div>
 <header>
 	<h1>Sophie Bluel <span>Architecte d'intérieur</span></h1>
 	<nav>
 		<ul>
 			<li>projets</li>
 			<li>contact</li>
-			<li>login</li>
+			<li id="login-btn"><a href="login.html">login</a></li>
 			<li><img src="./assets/icons/instagram.png" alt="Instagram"></li>
 		</ul>
 	</nav>
@@ -35,8 +38,11 @@
 		</article>
 	</section>
 	<section id="portfolio">
+		<div id="portfolio-header">
 		<h2>Mes Projets</h2>
-		<div class="filters">
+		<button id="edit-btn" style="display: none;">modifier</button>
+		</div>
+		<div class="filters" id="filters">
 			
 		</div>
 		<div class="gallery">
@@ -64,6 +70,22 @@
 		</ul>
 	</nav>
 </footer>
+<div id="overlay">
+  <div id="modale">
+	<h1>Galerie photos</h1>
+	<button id="close-modal">X</button>
+  <div id="vue-galerie"> 
+	<button id="btn-ajouterPhoto">Ajouter une photo</button> 
+	<!-- il faut suprimer le bouton ajouter photo et le mettre dans le javascript  -->
+  </div>
+  <div id="vue-formulaire">
+	<button id="retour"> ← </button>
+  </div>
+  
+    
+  </div>
+</div>
 <script src="script.js"></script>
+<script src="modale.js"></script>
 </body>
 </html>
