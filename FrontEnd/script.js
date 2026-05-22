@@ -1,96 +1,110 @@
+/* ============================================================
+   SCRIPT - Galerie des travaux et filtres par catégorie
+   Gère l'affichage des travaux, les filtres, et le mode édition
+   ============================================================ */
 
-//  On selectione l'élément gallery 
+
+// ---------------------------------------------------------------
+// SÉLECTION DES ÉLÉMENTS DU DOM
+// ---------------------------------------------------------------
+
+// Conteneur de la galerie des travaux
 const gallery = document.querySelector(".gallery");
 
-//  Fonction effectuant la requêtes pour récupérer les données "categorie" côté API
+
+// ---------------------------------------------------------------
+// RÉCUPÉRATION DES DONNÉES DEPUIS L'API
+// ---------------------------------------------------------------
+
+/**
+ * Récupère la liste de tous les travaux depuis l'API.
+ * @returns {Promise<Array>} Tableau des travaux au format JSON
+ */
 async function fetchWorks() {
   const response = await fetch("http://localhost:5678/api/works");
-  // Récupére la galerie works depuis l'api
   const works = await response.json();
-  // convertit les données en format Json
   return works;
-  // La fonction retourne la galerie work  de l'api après avoir été convertit au format json
 }
 
-// Fonction qui affiche les travaux dans la galerie
-// On utilise le paramétres works, pour creer la gallerie work avec une boucle for  
-function displayWorks(works) {
-  gallery.innerHTML = ""; 
-// On vide la gallerie a chaque nouvelle requête
-  works.forEach((work) => {
-    // pour chaque item de la gallerie work 
-    const figure = document.createElement("figure");
-    //  On créer un élément figure dans le html 
-    const img = document.createElement("img");
-    // On créer un élément img dans le html 
-    img.src = work.imageUrl;
-    //  permet de renseigner, l'attribut source avec les valeurs récupérer de l'api
-    img.alt = work.title;
-    // permet de renseigner,  l'attribut  alt avec les valeurs récuper de l'api 
-    
-    const figcaption = document.createElement("figcaption");
-    // Creer l'élément figcaption
-    figcaption.textContent = work.title;
-    // Renseigne le titre avec la valeur title récupéré ded l'api
-
-    
-    figure.appendChild(img);
-    // Déclare l'élément img comme élément enfant de figure
-    figure.appendChild(figcaption);
-    // Déclare l'élément figcaption comme élément enfant de figure
-    gallery.appendChild(figure);
-    // Déclare l'élément figure comme élément enfant  de gallery
-  });
-}
-
-
-// On sélectionne l'élément filters
-const filtersContainer = document.querySelector(".filters");
-
-//  Fonction effectuant la requête pour récupérer les données "categorie" côté API
+/**
+ * Récupère la liste de toutes les catégories depuis l'API.
+ * @returns {Promise<Array>} Tableau des catégories au format JSON
+ */
 async function fetchCategories() {
   const response = await fetch("http://localhost:5678/api/categories");
-  // On récupére les données avecune requête fetch 
   const categories = await response.json();
-  // On convertit les donnnées au format Json
   return categories;
-  // La fonction retourne le résultat 
 }
 
-// Fonction qui affiche les boutons de filtres
+
+// ---------------------------------------------------------------
+// AFFICHAGE DE LA GALERIE
+// ---------------------------------------------------------------
+
+/**
+ * Vide et reconstruit la galerie avec les travaux fournis.
+ * @param {Array} works - Tableau des travaux à afficher
+ */
+function displayWorks(works) {
+  // Réinitialise la galerie avant de la remplir
+  gallery.innerHTML = "";
+
+  works.forEach((work) => {
+    // Crée un élément <figure> pour chaque travail
+    const figure = document.createElement("figure");
+
+    // Crée l'image et lui attribue sa source et son texte alternatif
+    const img = document.createElement("img");
+    img.src = work.imageUrl;
+    img.alt = work.title;
+
+    // Crée la légende avec le titre du travail
+    const figcaption = document.createElement("figcaption");
+    figcaption.textContent = work.title;
+
+    // Assemble et insère la figure dans la galerie
+    figure.appendChild(img);
+    figure.appendChild(figcaption);
+    gallery.appendChild(figure);
+  });
+}
+
+
+// ---------------------------------------------------------------
+// FILTRES PAR CATÉGORIE
+// ---------------------------------------------------------------
+
+// Conteneur des boutons de filtres
+const filtersContainer = document.querySelector(".filters");
+
+/**
+ * Génère et affiche les boutons de filtres par catégorie.
+ * Inclut un bouton "Tous" qui réinitialise le filtre.
+ * @param {Array} categories - Tableau des catégories disponibles
+ * @param {Array} works - Tableau complet des travaux (pour le filtre "Tous")
+ */
 function displayFilters(categories, works) {
 
-  // On crée le bouton "Tous" manuellement
+  // Crée le bouton "Tous" qui affiche l'ensemble des travaux
   const btnTous = document.createElement("button");
   btnTous.textContent = "Tous";
-  // On créer l'intitulé du bouton
   btnTous.classList.add("filter-btn", "active");
-  // On attribue les propriété CSS filter-btn et active
   btnTous.addEventListener("click", function() {
-  // On créer une function qui change le style du boutton au clic de celui-ci
-  removeActive();
-  btnTous.classList.add("active");
-  // On modifie les propriété CSS du boutton au clic
-  displayWorks(works);
-  // On affiche les items works 
+    removeActive();
+    btnTous.classList.add("active");
+    displayWorks(works);
   });
   filtersContainer.appendChild(btnTous);
-  // On déclare l'élément button enfant de filters
 
-  // On crée un bouton par catégorie
+  // Crée un bouton par catégorie pour filtrer les travaux correspondants
   categories.forEach(function(category) {
-
     const btn = document.createElement("button");
-    // On creer les boutons
     btn.textContent = category.name;
-    // On nomme les boutons
     btn.classList.add("filter-btn");
-    // On attribue le style CSS
     btn.addEventListener("click", function() {
-    // On crer l'événement 
       removeActive();
       btn.classList.add("active");
-    // On attribue le style lorsque l'événement c'est produit
+      // Filtre les travaux dont la catégorie correspond au bouton cliqué
       const worksFiltered = works.filter(function(work) {
         return work.categoryId === category.id;
       });
@@ -100,47 +114,59 @@ function displayFilters(categories, works) {
   });
 }
 
-// Fonction qui retire la classe active de tous les boutons
+// Retire la classe "active" de tous les boutons de filtre
 function removeActive() {
   const allButtons = document.querySelectorAll(".filter-btn");
   allButtons.forEach(function(btn) {
     btn.classList.remove("active");
   });
 }
-// On lance tout au chargement de la page
+
+
+// ---------------------------------------------------------------
+// INITIALISATION DE LA PAGE
+// ---------------------------------------------------------------
+
+/**
+ * Point d'entrée : récupère les données et initialise la galerie et les filtres.
+ */
 async function init() {
   const works = await fetchWorks();
   displayWorks(works);
-    const categories = await fetchCategories();
+  const categories = await fetchCategories();
   displayFilters(categories, works);
 }
 
 init();
 
-/*Mode edition*/
 
-// On récupère les éléments HTML
+// ---------------------------------------------------------------
+// MODE ÉDITION (ADMIN)
+// ---------------------------------------------------------------
+
+// Récupère les éléments liés au mode édition
 const loginBtn = document.querySelector("#login-btn");
 const editBanner = document.querySelector("#edit-banner");
 const filters = document.querySelector("#filters");
 
-// On vérifie si l'utilisateur est connecté
+// Vérifie si un token admin est présent en session
 const token = sessionStorage.getItem("token");
 
 if (token) {
-    //  On affiche le bandeau mode édition
+    // Affiche le bandeau mode édition
     editBanner.style.display = "block";
 
-    //  On cache les filtres
+    // Cache les filtres (non pertinents en mode admin)
     filters.style.display = "none";
 
-    //  On change "login" en "logout"
+    // Change le libellé "login" en "logout" dans le menu
     loginBtn.textContent = "logout";
 
+    // Rend visible le bouton "modifier" de la galerie
     const editBtn = document.querySelector("#edit-btn");
-editBtn.style.display = "block";
+    editBtn.style.display = "block";
 
-    //  Au clic sur logout → on déconnecte
+    // Au clic sur logout : supprime le token et redirige vers l'accueil
     loginBtn.addEventListener("click", function() {
         sessionStorage.removeItem("token");
         window.location.href = "index.html";
