@@ -11,7 +11,7 @@
 	<link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
-	<div id="edit-banner" style="display:none;">
+	<div id="bandeau-edition" style="display:none;">
     <p>Mode édition</p>
 </div>
 <header>
@@ -20,7 +20,7 @@
 		<ul>
 			<li>projets</li>
 			<li>contact</li>
-			<li id="login-btn"><a href="login.html">login</a></li>
+			<li id="btn-connexion"><a href="login.html">login</a></li>
 			<li><img src="./assets/icons/instagram.png" alt="Instagram"></li>
 		</ul>
 	</nav>
@@ -33,19 +33,19 @@
 		<article>
 			<h2>Designer d'espace</h2>
 			<p>Je raconte votre histoire, je valorise vos idées. Je vous accompagne de la conception à la livraison finale du chantier.</p>
-			<p>Chaque projet sera étudié en commun, de façon à mettre en valeur les volumes, les matières et les couleurs dans le respect de l’esprit des lieux et le choix adapté des matériaux. Le suivi du chantier sera assuré dans le souci du détail, le respect du planning et du budget.</p>
+			<p>Chaque projet sera étudié en commun, de façon à mettre en valeur les volumes, les matières et les couleurs dans le respect de l'esprit des lieux et le choix adapté des matériaux. Le suivi du chantier sera assuré dans le souci du détail, le respect du planning et du budget.</p>
 			<p>En cas de besoin, une équipe pluridisciplinaire peut-être constituée : architecte DPLG, décorateur(trice)</p>
 		</article>
 	</section>
 	<section id="portfolio">
-		<div id="portfolio-header">
-		<h2>Mes Projets</h2>
-		<button id="edit-btn" style="display: none;">modifier</button>
+		<div id="entete-portfolio">
+		<h2>Mes projets</h2>
+		<button id="btn-modifier" style="display: none;">modifier</button>
 		</div>
-		<div class="filters" id="filters">
-			
+		<div class="filtres" id="filtres">
+
 		</div>
-		<div class="gallery">
+		<div class="galerie">
 		</div>
 	</section>
 	<section id="contact">
@@ -70,17 +70,49 @@
 		</ul>
 	</nav>
 </footer>
-<div id="overlay">
+<div id="fond-modale">
   <div id="modale">
-	<h1>Galerie photos</h1>
-	<button id="close-modal">X</button>
-  <div id="vue-galerie"> </div>
-  <button id="btn-ajouterPhoto">Ajouter une photo</button> 
-  <div id="vue-formulaire">
-	<button id="retour"> ← </button>
-  </div>
-  
-    
+    <button id="btn-fermer">×</button>
+
+    <!-- Vue galerie -->
+    <div id="conteneur-galerie">
+      <h1 class="titre-modale">Galerie photos</h1>
+      <div id="vue-galerie"></div>
+      <button id="btn-ajouter-photo">Ajouter une photo</button>
+    </div>
+
+    <!-- Vue formulaire d'ajout -->
+    <div id="vue-formulaire">
+      <div class="entete-formulaire">
+        <button id="retour">←</button>
+        <h1 class="titre-modale">Ajout photo</h1>
+      </div>
+
+      <div id="zone-depot">
+        <svg id="icone-defaut" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 65" width="80" height="65">
+          <polygon points="5,60 28,28 46,50 62,18 80,60" fill="#b0b8d1"/>
+          <circle cx="15" cy="18" r="10" fill="#b0b8d1"/>
+        </svg>
+        <img id="apercu" src="" alt="prévisualisation">
+        <label for="champ-photo" id="btn-deposer">+ Ajouter photo</label>
+        <input type="file" id="champ-photo" accept="image/jpeg,image/png">
+        <p class="info-depot">jpg, png : 4mo max</p>
+      </div>
+
+      <div class="champ-formulaire">
+        <label for="titre">Titre</label>
+        <input type="text" id="titre" name="titre">
+      </div>
+
+      <div class="champ-formulaire">
+        <label for="categorie">Catégorie</label>
+        <select id="categorie" name="categorie">
+          <option value=""></option>
+        </select>
+      </div>
+
+      <button id="btn-valider" disabled>Valider</button>
+    </div>
   </div>
 </div>
 <script src="script.js"></script>

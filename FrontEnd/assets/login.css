@@ -125,12 +125,12 @@ main{
   display: flex;
   justify-content: center;
 }
-.login-container {
+.conteneur-connexion {
   width: 400px;
   text-align: center;
 }
 
-.login-container h1 {
+.conteneur-connexion h1 {
   color: #1f6f5b;
   margin-bottom: 40px;
 }
@@ -175,7 +175,7 @@ button:hover {
   background-color: #185a4a;
 }
 
-.forgot-password {
+.lien-oubli {
   margin-top: 15px;
   font-size: 14px;
   color: #444;

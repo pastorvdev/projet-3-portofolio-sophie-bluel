@@ -7,58 +7,54 @@
 // SÉLECTION DES ÉLÉMENTS DU DOM
 // ---------------------------------------------------------------
 
-// Bouton croix pour fermer la modale
-const btnModale = document.querySelector("#close-modal")
-
-// Fond semi-transparent qui enveloppe la modale (overlay)
-const overlay = document.querySelector("#overlay")
-
-// Bouton "modifier" visible uniquement en mode admin (dans la galerie)
-const btnEdit = document.querySelector("#edit-btn")
-
-// Conteneur principal de la modale
+const btnFermer = document.querySelector("#btn-fermer")
+const fondModale = document.querySelector("#fond-modale")
+const btnModifier = document.querySelector("#btn-modifier")
 const modale = document.querySelector("#modale")
-
-// Bouton "Ajouter une photo" qui bascule vers le formulaire d'ajout
-const btnAjouterPhoto = document.querySelector("#btn-ajouterPhoto")
-
-// Vue affichant la galerie des travaux dans la modale
+const btnAjouterPhoto = document.querySelector("#btn-ajouter-photo")
+const conteneurGalerie = document.querySelector("#conteneur-galerie")
 const vueGalerie = document.querySelector("#vue-galerie")
-
-// Vue affichant le formulaire d'ajout de photo dans la modale
 const vueFormulaire = document.querySelector("#vue-formulaire")
-
-// Bouton retour pour revenir à la vue galerie depuis le formulaire
 const btnRetour = document.querySelector("#retour")
-
-// Récupération du token d'authentification admin stocké en session
-// Utilisé pour autoriser les requêtes API protégées (DELETE, POST...)
 const tokenAdmin = sessionStorage.getItem("token")
+
+// Éléments du formulaire d'ajout
+const champPhoto = document.querySelector("#champ-photo")
+const apercu = document.querySelector("#apercu")
+const iconeDefaut = document.querySelector("#icone-defaut")
+const saisieTitre = document.querySelector("#titre")
+const selectCategorie = document.querySelector("#categorie")
+const btnValider = document.querySelector("#btn-valider")
+const btnDeposer = document.querySelector("#btn-deposer")
+const infoDepot = document.querySelector(".info-depot")
 
 
 // ---------------------------------------------------------------
 // OUVERTURE ET FERMETURE DE LA MODALE
 // ---------------------------------------------------------------
 
-// Ferme la modale en cliquant sur la croix (bouton close)
-btnModale.addEventListener("click", function() {
-   overlay.style.display = "none"
+function afficherVueGalerie() {
+  conteneurGalerie.style.display = "block"
+  vueFormulaire.style.display = "none"
+}
+
+btnFermer.addEventListener("click", function() {
+  fondModale.style.display = "none"
+  reinitialiserFormulaire()
 })
 
-// Ouvre la modale en cliquant sur le bouton "modifier" de la galerie
-btnEdit.addEventListener("click", function() {
-   overlay.style.display = "flex"
+btnModifier.addEventListener("click", function() {
+  fondModale.style.display = "flex"
+  afficherVueGalerie()
 })
 
-// Ferme la modale si l'utilisateur clique en dehors (sur l'overlay)
-overlay.addEventListener("click", function() {
-   overlay.style.display = "none"
+fondModale.addEventListener("click", function() {
+  fondModale.style.display = "none"
+  reinitialiserFormulaire()
 })
 
-// Empêche la fermeture de la modale quand on clique À L'INTÉRIEUR
-// Sans ça, le clic se propage jusqu'à l'overlay et ferme la modale
 modale.addEventListener("click", function(e) {
-   e.stopPropagation()
+  e.stopPropagation()
 })
 
 
@@ -66,16 +62,14 @@ modale.addEventListener("click", function(e) {
 // NAVIGATION ENTRE LES VUES DE LA MODALE
 // ---------------------------------------------------------------
 
-// Passe de la vue galerie à la vue formulaire d'ajout de photo
 btnAjouterPhoto.addEventListener("click", function() {
-   vueGalerie.style.display = "none"
-   vueFormulaire.style.display = "block"
+  conteneurGalerie.style.display = "none"
+  vueFormulaire.style.display = "block"
 })
 
-// Revient à la vue galerie depuis le formulaire (bouton flèche retour)
 btnRetour.addEventListener("click", function() {
-   vueGalerie.style.display = "grid"
-   vueFormulaire.style.display = "none"
+  afficherVueGalerie()
+  reinitialiserFormulaire()
 })
 
 
@@ -83,66 +77,131 @@ btnRetour.addEventListener("click", function() {
 // AFFICHAGE DES TRAVAUX DANS LA MODALE
 // ---------------------------------------------------------------
 
-/**
- * Génère et affiche les travaux dans la galerie de la modale.
- * Chaque travail est représenté par une figure avec une image
- * et un bouton de suppression.
- *
- * @param {Array} works - Tableau des travaux récupérés depuis l'API
- */
-function displayWorksModal(works) {
-  // Réinitialise le contenu de la galerie avant de la remplir
-  vueGalerie.innerHTML = "";
-
-  works.forEach((work) => {
-    // Crée un élément <figure> pour chaque travail
-    const figure = document.createElement("figure");
-
-    // Crée l'image du travail et lui attribue sa source et son texte alternatif
-    const img = document.createElement("img");
-    img.src = work.imageUrl;
-    img.alt = work.title;
-
-    // ---------------------------------------------------------------
-    // BOUTON DE SUPPRESSION D'UN TRAVAIL
-    // ---------------------------------------------------------------
-
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "X";
-    deleteButton.classList.add("btn-delete")
-
-    // Stocke l'id du travail dans un attribut data pour référence
-    deleteButton.dataset.id = work.id
-
-    // Au clic sur le bouton supprimer :
-    deleteButton.addEventListener("click", function() {
-
-      // Envoie une requête DELETE à l'API pour supprimer le travail côté serveur
-      fetch(`http://localhost:5678/api/works/${work.id}`, {
-        method: 'DELETE',
-        headers: {
-          // Le token est requis pour authentifier l'admin auprès de l'API
-          "Authorization": `Bearer ${tokenAdmin}`
-        }
-
-      }).then(response => {
-        if (response.ok) {
-          // Supprime la figure du DOM dans la modale
-          figure.remove()
-
-          // Met à jour la galerie principale de la page après suppression
-          fetchWorks().then(works => displayWorks(works))
-        }
-      })
+function creerFigureModale(travail) {
+  const figure = document.createElement("figure")
+  const img = document.createElement("img")
+  img.src = travail.imageUrl
+  img.alt = travail.title
+  const btnSupprimer = document.createElement("button")
+  btnSupprimer.textContent = "X"
+  btnSupprimer.classList.add("btn-supprimer")
+  btnSupprimer.dataset.id = travail.id
+  btnSupprimer.addEventListener("click", function() {
+    fetch(`${API_URL}/works/${travail.id}`, {
+      method: 'DELETE',
+      headers: { "Authorization": `Bearer ${tokenAdmin}` }
+    }).then(reponse => {
+      if (reponse.ok) {
+        figure.remove()
+        recupererTravaux().then(travaux => afficherTravaux(travaux))
+      }
     })
+  })
+  figure.appendChild(img)
+  figure.appendChild(btnSupprimer)
+  return figure
+}
 
-    // Assemble la figure : image + bouton supprimer
-    figure.appendChild(img);
-    figure.appendChild(deleteButton);
+function afficherTravauxModale(travaux) {
+  vueGalerie.innerHTML = ""
+  travaux.forEach(travail => vueGalerie.appendChild(creerFigureModale(travail)))
+}
 
-    // Ajoute la figure complète dans la vue galerie de la modale
-    vueGalerie.appendChild(figure);
-  });
+
+// ---------------------------------------------------------------
+// FORMULAIRE D'AJOUT DE PHOTO
+// ---------------------------------------------------------------
+
+async function remplirCategories() {
+  const categories = await recupererCategories()
+  categories.forEach(cat => {
+    const option = document.createElement("option")
+    option.value = cat.id
+    option.textContent = cat.name
+    selectCategorie.appendChild(option)
+  })
+}
+
+function verifierFormulaire() {
+  const aPhoto = champPhoto.files.length > 0
+  const aTitre = saisieTitre.value.trim() !== ""
+  const aCategorie = selectCategorie.value !== ""
+  btnValider.disabled = !(aPhoto && aTitre && aCategorie)
+}
+
+champPhoto.addEventListener("change", function() {
+  const fichier = this.files[0]
+  if (!fichier) return
+
+  if (fichier.size > 4 * 1024 * 1024) {
+    console.error("Erreur : l'image ne doit pas dépasser 4 Mo.")
+    champPhoto.value = ""
+    verifierFormulaire()
+    return
+  }
+  const lecteur = new FileReader()
+  lecteur.onload = function(e) {
+    apercu.src = e.target.result
+    apercu.style.display = "block"
+    iconeDefaut.style.display = "none"
+    btnDeposer.style.display = "none"
+    infoDepot.style.display = "none"
+  }
+  lecteur.readAsDataURL(fichier)
+  verifierFormulaire()
+})
+
+saisieTitre.addEventListener("input", verifierFormulaire)
+selectCategorie.addEventListener("change", verifierFormulaire)
+
+btnValider.addEventListener("click", async function() {
+  const donneesFormulaire = new FormData()
+  donneesFormulaire.append("image", champPhoto.files[0])
+  donneesFormulaire.append("title", saisieTitre.value.trim())
+  donneesFormulaire.append("category", parseInt(selectCategorie.value))
+
+  const reponse = await fetch(`${API_URL}/works`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${tokenAdmin}`
+    },
+    body: donneesFormulaire
+  })
+
+  if (reponse.ok) {
+    const nouveauTravail = await reponse.json()
+    console.log("Travail ajouté avec succès :", nouveauTravail)
+    ajouterTravailGalerie(nouveauTravail)
+    ajouterTravailModale(nouveauTravail)
+    reinitialiserFormulaire()
+    afficherVueGalerie()
+  } else {
+    console.error("Erreur API :", reponse.status, reponse.statusText)
+  }
+})
+
+// ---------------------------------------------------------------
+// MISE À JOUR DYNAMIQUE DU DOM
+// ---------------------------------------------------------------
+
+function ajouterTravailGalerie(travail) {
+  galerie.appendChild(creerFigure(travail))
+}
+
+function ajouterTravailModale(travail) {
+  vueGalerie.appendChild(creerFigureModale(travail))
+}
+
+function reinitialiserFormulaire() {
+  champPhoto.value = ""
+  saisieTitre.value = ""
+  selectCategorie.value = ""
+  apercu.src = ""
+  apercu.style.display = "none"
+  iconeDefaut.style.display = "block"
+  btnDeposer.style.display = "block"
+  infoDepot.style.display = "block"
+  btnValider.disabled = true
 }
 
 
@@ -150,15 +209,10 @@ function displayWorksModal(works) {
 // INITIALISATION DE LA MODALE
 // ---------------------------------------------------------------
 
-/**
- * Récupère les travaux depuis l'API puis les affiche dans la modale.
- * Cette fonction est appelée une fois au chargement de la page
- * pour pré-remplir la galerie de la modale.
- */
-async function initModal() {
-  const works = await fetchWorks();
-  displayWorksModal(works);
+async function initialiserModale() {
+  const travaux = await recupererTravaux()
+  afficherTravauxModale(travaux)
+  await remplirCategories()
 }
 
-// Lance l'initialisation dès le chargement du script
-initModal();
+initialiserModale()

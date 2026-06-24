@@ -47,10 +47,15 @@ table {
 	border-spacing: 0;
 }
 /** end reset css**/
+html {
+	background-color: #fbfaf5;
+}
 body {
-	max-width: 1140px;
-	margin:auto;
-	font-family: 'Work Sans' ;
+	max-width: 1440px;
+	margin: auto;
+	padding: 0 80px;
+	box-sizing: border-box;
+	font-family: 'Work Sans';
 	font-size: 14px;
 }
 header {
@@ -100,7 +105,7 @@ li:hover {
 	color: #B1663C;
 }
 
-#login-btn a {
+#btn-connexion a {
     text-decoration: none;
     color: inherit;
 }
@@ -108,14 +113,15 @@ li:hover {
 #introduction {
 	display: flex;
 	align-items: center;
+	gap: 80px;
 }
 #introduction figure {
 	flex: 1
 }
 #introduction img {
 	display: block;
-	margin: auto;
-	width: 80%;
+	width: 100%;
+	object-fit: cover;
 }
 
 #introduction article {
@@ -132,7 +138,7 @@ li:hover {
 	text-align: center;
 }
 
-#portfolio-header {
+#entete-portfolio {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -144,7 +150,7 @@ li:hover {
     text-align: center;
 }
 
-#edit-btn {
+#btn-modifier {
     background: none;
     border: none;
     cursor: pointer;
@@ -154,7 +160,7 @@ li:hover {
 }
 
 
-.gallery {
+.galerie {
 	width: 100%;
 	display: grid;
 	grid-template-columns: 1fr 1fr 1fr;
@@ -162,7 +168,7 @@ li:hover {
 	grid-row-gap: 20px;
 }
 
-.gallery img {
+.galerie img {
 	width: 100%;
 
 }
@@ -215,14 +221,14 @@ footer nav ul {
 	margin: 2em
 }
 
-.filters {
+.filtres {
   display: flex;
   justify-content: center;
   gap: 10px;
   margin-bottom: 30px;
 }
 
-.filter-btn {
+.btn-filtre {
   padding: 8px 20px;
   border-radius: 20px;
   border: 1px solid #1D6154;
@@ -232,11 +238,11 @@ footer nav ul {
   font-weight: 500;
 }
 
-.filter-btn.active {
+.btn-filtre.active {
   background: #1D6154;
   color: white;
 }
-#edit-banner {
+#bandeau-edition {
     background-color: black;
     color: white;
     text-align: center;
@@ -251,7 +257,7 @@ footer nav ul {
 
 /*Modale*/
 
-  #overlay {
+#fond-modale {
   display: none;
   justify-content: center;
   align-items: center;
@@ -273,17 +279,15 @@ footer nav ul {
   overflow-y: auto;
 }
 
-#vue-formulaire {
-  display: none;
-}
-
-
-#modale h1 {
+.titre-modale {
   text-align: center;
-  margin-bottom: 1.5rem;
+  font-family: 'Syne';
+  font-size: 26px;
+  font-weight: 700;
+  color: #1D6154;
 }
 
-#close-modal {
+#btn-fermer {
   position: absolute;
   top: 1rem;
   right: 1rem;
@@ -292,6 +296,8 @@ footer nav ul {
   font-size: 1.2rem;
   cursor: pointer;
 }
+
+/* Vue galerie */
 
 #vue-galerie {
   display: grid;
@@ -310,9 +316,8 @@ footer nav ul {
   object-fit: cover;
 }
 
-#vue-galerie .btn-delete {
+#vue-galerie .btn-supprimer {
   font-size: 10px;
-  padding: 2px;
   position: absolute;
   top: 4px;
   right: 4px;
@@ -323,13 +328,128 @@ footer nav ul {
   padding: 4px;
 }
 
-#btn-ajouterPhoto {
+#vue-galerie {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 1.5rem;
+}
+
+#btn-ajouter-photo {
   display: block;
-  margin: 1.5rem auto 0;
+  margin: 0 auto;
   background: #1D6154;
   color: white;
   border: none;
   padding: 12px 2rem;
   border-radius: 60px;
+  cursor: pointer;
+}
+
+/* Vue formulaire */
+
+#vue-formulaire {
+  display: none;
+}
+
+.entete-formulaire {
+  position: relative;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+#retour {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+#zone-depot {
+  background: #e8eaf6;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  margin-bottom: 1.5rem;
+  min-height: 169px;
+  gap: 0.8rem;
+}
+
+#apercu {
+  display: none;
+  max-width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+#btn-deposer {
+  background: #a0aec0;
+  color: white;
+  padding: 10px 1.5rem;
+  border-radius: 60px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: 'Work Sans';
+}
+
+#champ-photo {
+  display: none;
+}
+
+.info-depot {
+  font-size: 12px;
+  color: #888;
+}
+
+.champ-formulaire {
+  margin-bottom: 1.5rem;
+}
+
+.champ-formulaire label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 14px;
+}
+
+.champ-formulaire input[type="text"],
+.champ-formulaire select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Work Sans';
+  box-sizing: border-box;
+}
+
+#vue-formulaire .champ-formulaire:last-of-type {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 1.5rem;
+}
+
+#btn-valider {
+  display: block;
+  margin: 0 auto;
+  padding: 12px 3rem;
+  border-radius: 60px;
+  border: none;
+  font-size: 14px;
+  color: white;
+  background: #a0aec0;
+  cursor: not-allowed;
+}
+
+#btn-valider:not(:disabled) {
+  background: #1D6154;
   cursor: pointer;
 }

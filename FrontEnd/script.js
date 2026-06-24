@@ -8,65 +8,44 @@
 // SÉLECTION DES ÉLÉMENTS DU DOM
 // ---------------------------------------------------------------
 
-// Conteneur de la galerie des travaux
-const gallery = document.querySelector(".gallery");
+const galerie = document.querySelector(".galerie");
 
 
 // ---------------------------------------------------------------
 // RÉCUPÉRATION DES DONNÉES DEPUIS L'API
 // ---------------------------------------------------------------
 
-/**
- * Récupère la liste de tous les travaux depuis l'API.
- * @returns {Promise<Array>} Tableau des travaux au format JSON
- */
-async function fetchWorks() {
-  const response = await fetch("http://localhost:5678/api/works");
-  const works = await response.json();
-  return works;
+const API_URL = "http://localhost:5678/api";
+
+async function fetchAPI(endpoint) {
+  const response = await fetch(`${API_URL}/${endpoint}`);
+  return response.json();
 }
 
-/**
- * Récupère la liste de toutes les catégories depuis l'API.
- * @returns {Promise<Array>} Tableau des catégories au format JSON
- */
-async function fetchCategories() {
-  const response = await fetch("http://localhost:5678/api/categories");
-  const categories = await response.json();
-  return categories;
-}
+const recupererTravaux = () => fetchAPI("works");
+const recupererCategories = () => fetchAPI("categories");
+
 
 
 // ---------------------------------------------------------------
 // AFFICHAGE DE LA GALERIE
 // ---------------------------------------------------------------
 
-/**
- * Vide et reconstruit la galerie avec les travaux fournis.
- * @param {Array} works - Tableau des travaux à afficher
- */
-function displayWorks(works) {
-  // Réinitialise la galerie avant de la remplir
-  gallery.innerHTML = "";
+function creerFigure(travail) {
+  const figure = document.createElement("figure");
+  const img = document.createElement("img");
+  img.src = travail.imageUrl;
+  img.alt = travail.title;
+  const figcaption = document.createElement("figcaption");
+  figcaption.textContent = travail.title;
+  figure.appendChild(img);
+  figure.appendChild(figcaption);
+  return figure;
+}
 
-  works.forEach((work) => {
-    // Crée un élément <figure> pour chaque travail
-    const figure = document.createElement("figure");
-
-    // Crée l'image et lui attribue sa source et son texte alternatif
-    const img = document.createElement("img");
-    img.src = work.imageUrl;
-    img.alt = work.title;
-
-    // Crée la légende avec le titre du travail
-    const figcaption = document.createElement("figcaption");
-    figcaption.textContent = work.title;
-
-    // Assemble et insère la figure dans la galerie
-    figure.appendChild(img);
-    figure.appendChild(figcaption);
-    gallery.appendChild(figure);
-  });
+function afficherTravaux(travaux) {
+  galerie.innerHTML = "";
+  travaux.forEach(travail => galerie.appendChild(creerFigure(travail)));
 }
 
 
@@ -74,51 +53,46 @@ function displayWorks(works) {
 // FILTRES PAR CATÉGORIE
 // ---------------------------------------------------------------
 
-// Conteneur des boutons de filtres
-const filtersContainer = document.querySelector(".filters");
+const conteneurFiltres = document.querySelector(".filtres");
 
 /**
  * Génère et affiche les boutons de filtres par catégorie.
  * Inclut un bouton "Tous" qui réinitialise le filtre.
  * @param {Array} categories - Tableau des catégories disponibles
- * @param {Array} works - Tableau complet des travaux (pour le filtre "Tous")
+ * @param {Array} travaux - Tableau complet des travaux (pour le filtre "Tous")
  */
-function displayFilters(categories, works) {
+function afficherFiltres(categories, travaux) {
 
-  // Crée le bouton "Tous" qui affiche l'ensemble des travaux
   const btnTous = document.createElement("button");
   btnTous.textContent = "Tous";
-  btnTous.classList.add("filter-btn", "active");
+  btnTous.classList.add("btn-filtre", "active");
   btnTous.addEventListener("click", function() {
-    removeActive();
+    retirerActif();
     btnTous.classList.add("active");
-    displayWorks(works);
+    afficherTravaux(travaux);
   });
-  filtersContainer.appendChild(btnTous);
+  conteneurFiltres.appendChild(btnTous);
 
-  // Crée un bouton par catégorie pour filtrer les travaux correspondants
-  categories.forEach(function(category) {
-    const btn = document.createElement("button");
-    btn.textContent = category.name;
-    btn.classList.add("filter-btn");
-    btn.addEventListener("click", function() {
-      removeActive();
-      btn.classList.add("active");
-      // Filtre les travaux dont la catégorie correspond au bouton cliqué
-      const worksFiltered = works.filter(function(work) {
-        return work.categoryId === category.id;
+  categories.forEach(function(categorie) {
+    const bouton = document.createElement("button");
+    bouton.textContent = categorie.name;
+    bouton.classList.add("btn-filtre");
+    bouton.addEventListener("click", function() {
+      retirerActif();
+      bouton.classList.add("active");
+      const travauxFiltres = travaux.filter(function(travail) {
+        return travail.categoryId === categorie.id;
       });
-      displayWorks(worksFiltered);
+      afficherTravaux(travauxFiltres);
     });
-    filtersContainer.appendChild(btn);
+    conteneurFiltres.appendChild(bouton);
   });
 }
 
-// Retire la classe "active" de tous les boutons de filtre
-function removeActive() {
-  const allButtons = document.querySelectorAll(".filter-btn");
-  allButtons.forEach(function(btn) {
-    btn.classList.remove("active");
+function retirerActif() {
+  const tousBoutons = document.querySelectorAll(".btn-filtre");
+  tousBoutons.forEach(function(bouton) {
+    bouton.classList.remove("active");
   });
 }
 
@@ -130,44 +104,37 @@ function removeActive() {
 /**
  * Point d'entrée : récupère les données et initialise la galerie et les filtres.
  */
-async function init() {
-  const works = await fetchWorks();
-  displayWorks(works);
-  const categories = await fetchCategories();
-  displayFilters(categories, works);
+async function initialiser() {
+  const travaux = await recupererTravaux();
+  afficherTravaux(travaux);
+  const categories = await recupererCategories();
+  afficherFiltres(categories, travaux);
 }
 
-init();
+initialiser();
 
 
 // ---------------------------------------------------------------
 // MODE ÉDITION (ADMIN)
 // ---------------------------------------------------------------
 
-// Récupère les éléments liés au mode édition
-const loginBtn = document.querySelector("#login-btn");
-const editBanner = document.querySelector("#edit-banner");
-const filters = document.querySelector("#filters");
+const btnConnexion = document.querySelector("#btn-connexion");
+const bandeauEdition = document.querySelector("#bandeau-edition");
+const filtres = document.querySelector("#filtres");
 
-// Vérifie si un token admin est présent en session
 const token = sessionStorage.getItem("token");
 
 if (token) {
-    // Affiche le bandeau mode édition
-    editBanner.style.display = "block";
+    bandeauEdition.style.display = "block";
 
-    // Cache les filtres (non pertinents en mode admin)
-    filters.style.display = "none";
+    filtres.style.display = "none";
 
-    // Change le libellé "login" en "logout" dans le menu
-    loginBtn.textContent = "logout";
+    btnConnexion.textContent = "logout";
 
-    // Rend visible le bouton "modifier" de la galerie
-    const editBtn = document.querySelector("#edit-btn");
-    editBtn.style.display = "block";
+    const btnModifier = document.querySelector("#btn-modifier");
+    btnModifier.style.display = "block";
 
-    // Au clic sur logout : supprime le token et redirige vers l'accueil
-    loginBtn.addEventListener("click", function() {
+    btnConnexion.addEventListener("click", function() {
         sessionStorage.removeItem("token");
         window.location.href = "index.html";
     });
